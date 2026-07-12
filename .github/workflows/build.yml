@@ -1,0 +1,65 @@
+# Builds the mod and uploads the distributable jar as a workflow artifact.
+# Runs on every push and can be started manually from the Actions tab.
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew build --stacktrace --no-daemon
+
+      # If resolution fails, print the currently available toolchain versions
+      # so gradle.properties can be corrected without guesswork.
+      - name: Show available Fabric versions (on failure)
+        if: failure()
+        run: |
+          echo "--- yarn (1.21.6) ---"
+          curl -s https://maven.fabricmc.net/net/fabricmc/yarn/maven-metadata.xml | grep -o '1\.21\.6+build\.[0-9]*' | sort -u | tail -5 || true
+          echo "--- fabric-api (1.21.6) ---"
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -o '0\.[0-9]*\.[0-9]*+1\.21\.6' | sort -u | tail -5 || true
+          echo "--- fabric-loader ---"
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml | grep -o '<latest>[^<]*</latest>' || true
+          echo "--- loom ---"
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<latest>[^<]*</latest>' || true
+
+      - name: Upload jar artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinelac
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+
+      # Manual runs additionally publish the jar as a GitHub release, giving a
+      # stable download URL that doesn't require the Actions tab.
+      - name: Publish release (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          TAG="v${VERSION}"
+          gh release delete "$TAG" --yes || true
+          git push --delete origin "$TAG" || true
+          gh release create "$TAG" \
+            --title "SentinelAC $VERSION" \
+            --notes "Server-side Fabric anti-cheat for Minecraft 1.21.6. Single self-contained jar (Fabric API bundled). Built by GitHub Actions from $GITHUB_SHA." \
+            --target "$GITHUB_SHA" \
+            build/libs/sentinelac-${VERSION}.jar
