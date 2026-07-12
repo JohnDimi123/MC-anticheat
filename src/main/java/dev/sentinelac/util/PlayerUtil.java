@@ -29,7 +29,7 @@ public final class PlayerUtil {
 
     /** The server world the player is currently in. */
     public static ServerWorld world(ServerPlayerEntity player) {
-        return (ServerWorld) player.getEntityWorld();
+        return (ServerWorld) player.getWorld();
     }
 
     /** Player network round-trip latency in milliseconds. */
