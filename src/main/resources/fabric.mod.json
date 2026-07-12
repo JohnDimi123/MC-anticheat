@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "sentinelac",
+  "version": "${version}",
+  "name": "SentinelAC",
+  "description": "A lightweight, server-side anti-cheat and administration suite for Fabric. Detects KillAura, Reach, AutoClicker, Fly, Speed, Scaffold, Timer and more, with configurable thresholds, alerts, logging and moderation tools. No telemetry, no data collection.",
+  "authors": [
+    "JohnDimi123"
+  ],
+  "contact": {
+    "sources": "https://github.com/JohnDimi123/MC-anticheat"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.sentinelac.SentinelAC"
+    ]
+  },
+  "mixins": [
+    "sentinelac.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.6",
+    "java": ">=21"
+  }
+}
