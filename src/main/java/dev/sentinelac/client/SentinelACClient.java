@@ -6,6 +6,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -50,6 +51,15 @@ public final class SentinelACClient implements ClientModInitializer {
                 SentinelHud.render(context, MinecraftClient.getInstance(), observer);
             } catch (Exception e) {
                 logRateLimited("HUD render", e);
+            }
+        });
+
+        // Floating "hacking / not hacking" labels above visible players.
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+            try {
+                NametagRenderer.render(context, observer);
+            } catch (Exception e) {
+                logRateLimited("nametag render", e);
             }
         });
 

@@ -7,12 +7,20 @@ a HUD overlay.
 
 ## What you see
 
+- **Floating labels** above every visible player: their username plus a live
+  verdict — green `not hacking`, yellow `suspicious (3.2)` while a score is
+  climbing, or bold red `HACKING (7.5) · Fly: hovering 24 ticks` past the
+  alert threshold. Rendered like vanilla nametags (camera-facing,
+  full-bright), up to `client.nametagRange` blocks away. Players only exist
+  on your client within render distance, so labels cover the players you can
+  see.
 - **HUD panel** (top-right): the most suspicious nearby players with a
   suspicion score and the last reason
   (`Steve  7.5  Fly: hovering 24 ticks`). Toggle it with **H**
   (rebindable in Options → Controls → Key Binds).
 - **Local chat alerts** when someone's score crosses `client.alertSuspicion`.
-- Scores decay over time, so old flags fade out.
+- Scores decay over time, so old flags fade out (red labels turn back green
+  once the score drops below the threshold).
 
 Everything is local. The observer reads only what the server already sends to
 your client and transmits nothing — other players and the server cannot tell
@@ -56,6 +64,8 @@ The `client` block in `config/sentinelac/config.json`:
 | `hudEnabled` | `true` | Show the HUD panel (plus the H toggle in game). |
 | `chatAlerts` | `true` | Local chat message on high suspicion. |
 | `hudMaxEntries` | `8` | Max players listed on the HUD. |
+| `nametagsEnabled` | `true` | Floating hacking/not-hacking labels above players. |
+| `nametagRange` | `48.0` | Max distance (blocks) at which labels render. |
 | `alertSuspicion` | `6.0` | Score at which chat alerts fire. |
 | `suspicionDecayPerSecond` | `0.15` | How fast scores fade. |
 | `maxAverageSpeed` | `0.62` | Blocks/tick rolling average considered impossible. |

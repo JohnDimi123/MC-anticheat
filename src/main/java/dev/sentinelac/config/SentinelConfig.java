@@ -82,7 +82,11 @@ public class SentinelConfig {
         /** Also print local chat alerts when someone crosses alertSuspicion. */
         public boolean chatAlerts = true;
         public int hudMaxEntries = 8;
-        /** Suspicion score at which chat alerts fire. */
+        /** Floating "hacking / not hacking" labels above visible players. */
+        public boolean nametagsEnabled = true;
+        /** Maximum distance (blocks) at which the floating labels render. */
+        public double nametagRange = 48.0;
+        /** Suspicion score at which chat alerts fire and labels turn red. */
         public double alertSuspicion = 6.0;
         /** Suspicion subtracted per second, so old flags fade out. */
         public double suspicionDecayPerSecond = 0.15;

@@ -157,4 +157,9 @@ public final class ObserverManager {
     public int trackedCount() {
         return players.size();
     }
+
+    /** Tracking data for one player, or null if they haven't been seen yet. */
+    public ObservedPlayer get(UUID uuid) {
+        return players.get(uuid);
+    }
 }
