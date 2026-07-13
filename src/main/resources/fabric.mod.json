@@ -15,6 +15,9 @@
   "entrypoints": {
     "main": [
       "dev.sentinelac.SentinelAC"
+    ],
+    "client": [
+      "dev.sentinelac.client.SentinelACClient"
     ]
   },
   "mixins": [

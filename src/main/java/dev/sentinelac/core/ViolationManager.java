@@ -164,7 +164,11 @@ public final class ViolationManager {
         int level = ac.config().general.alertPermissionLevel;
         for (ServerPlayerEntity staff : server.getPlayerManager().getPlayerList()) {
             PlayerData staffData = ac.players().get(staff);
-            boolean privileged = staff.hasPermissionLevel(level) || staffData.staffMode;
+            // The singleplayer/LAN world owner always counts as staff, so
+            // alerts are visible without needing to enable cheats.
+            boolean privileged = staff.hasPermissionLevel(level)
+                    || staffData.staffMode
+                    || server.isHost(staff.getGameProfile());
             if (!privileged) {
                 continue;
             }

@@ -16,6 +16,7 @@ public class SentinelConfig {
     public General general = new General();
     public Chat chat = new Chat();
     public Webhook webhook = new Webhook();
+    public Client client = new Client();
 
     /** Per-check settings, keyed by lower-case check name (e.g. {@code "speed"}). */
     public Map<String, CheckConfig> checks = new LinkedHashMap<>();
@@ -60,6 +61,41 @@ public class SentinelConfig {
         public boolean blockDuplicateMessages = true;
         /** Duplicate detection window, in seconds. */
         public int duplicateWindowSeconds = 10;
+    }
+
+    /**
+     * Client-side observer mode: while you play on any server, other players'
+     * visible behaviour (movement, flight, click rate) is scored and shown on
+     * a HUD overlay. Purely local — observes only what the server already
+     * sends to your client, and sends nothing anywhere.
+     *
+     * <p>Client data about other players is limited and interpolated, so
+     * these are heuristic indicators ("suspicion"), not proof. Thresholds are
+     * deliberately generous because other players' potion effects are not
+     * visible to your client.</p>
+     */
+    public static class Client {
+        /** Master switch for observing other players. */
+        public boolean observerEnabled = true;
+        /** Show the HUD overlay (toggle in game with the HUD key, default H). */
+        public boolean hudEnabled = true;
+        /** Also print local chat alerts when someone crosses alertSuspicion. */
+        public boolean chatAlerts = true;
+        public int hudMaxEntries = 8;
+        /** Suspicion score at which chat alerts fire. */
+        public double alertSuspicion = 6.0;
+        /** Suspicion subtracted per second, so old flags fade out. */
+        public double suspicionDecayPerSecond = 0.15;
+        /** Rolling-average horizontal speed (blocks/tick) considered impossible. */
+        public double maxAverageSpeed = 0.62;
+        /** Blocks risen since leaving ground considered impossible. */
+        public double maxRise = 8.0;
+        /** Airborne ticks before hovering can be considered. */
+        public int hoverMinAirTicks = 25;
+        /** Near-motionless airborne ticks that count as hovering. */
+        public int hoverTicks = 20;
+        /** Arm-swing rate above this (swings/second) is flagged as clicker. */
+        public double maxSwingsPerSecond = 16.0;
     }
 
     /**

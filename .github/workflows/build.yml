@@ -20,24 +20,25 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Prints the current Fabric toolchain state before building, so version
+      # pins in gradle.properties can be corrected without guesswork.
+      - name: Probe Fabric toolchain versions
+        run: |
+          echo "=== latest game versions (fabric meta) ==="
+          curl -s "https://meta.fabricmc.net/v2/versions/game" | python3 -c 'import json,sys; d=json.load(sys.stdin); [print(v["version"], "stable" if v["stable"] else "snapshot") for v in d[:20]]' || true
+          echo "=== yarn metadata (newest entries) ==="
+          curl -s https://maven.fabricmc.net/net/fabricmc/yarn/maven-metadata.xml | grep -o '<version>[^<]*</version>' | tail -8 || true
+          echo "=== fabric-api metadata (newest entries) ==="
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -o '<version>[^<]*</version>' | tail -8 || true
+          echo "=== fabric-loader latest ==="
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml | grep -o '<latest>[^<]*</latest>' || true
+          echo "=== loom versions (newest entries) ==="
+          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<version>[^<]*</version>' | tail -12 || true
+
       - name: Build
         run: |
           chmod +x gradlew
           ./gradlew build --stacktrace --no-daemon
-
-      # If resolution fails, print the currently available toolchain versions
-      # so gradle.properties can be corrected without guesswork.
-      - name: Show available Fabric versions (on failure)
-        if: failure()
-        run: |
-          echo "--- yarn (1.21.6) ---"
-          curl -s https://maven.fabricmc.net/net/fabricmc/yarn/maven-metadata.xml | grep -o '1\.21\.6+build\.[0-9]*' | sort -u | tail -5 || true
-          echo "--- fabric-api (1.21.6) ---"
-          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -o '0\.[0-9]*\.[0-9]*+1\.21\.6' | sort -u | tail -5 || true
-          echo "--- fabric-loader ---"
-          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml | grep -o '<latest>[^<]*</latest>' || true
-          echo "--- loom ---"
-          curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<latest>[^<]*</latest>' || true
 
       - name: Upload jar artifact
         uses: actions/upload-artifact@v4
@@ -60,6 +61,6 @@ jobs:
           git push --delete origin "$TAG" || true
           gh release create "$TAG" \
             --title "SentinelAC $VERSION" \
-            --notes "Server-side Fabric anti-cheat for Minecraft 1.21.6. Single self-contained jar (Fabric API bundled). Built by GitHub Actions from $GITHUB_SHA." \
+            --notes "Fabric anti-cheat for Minecraft 1.21.6: full server-side engine plus client observer HUD (toggle with H) for spotting cheaters on any server. Single self-contained jar (Fabric API bundled). Built by GitHub Actions from $GITHUB_SHA." \
             --target "$GITHUB_SHA" \
             build/libs/sentinelac-${VERSION}.jar

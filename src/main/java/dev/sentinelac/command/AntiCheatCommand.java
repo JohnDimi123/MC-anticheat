@@ -57,10 +57,22 @@ public final class AntiCheatCommand {
         dispatcher.register(build("ac"));
     }
 
+    /**
+     * Ops (configured permission level) and the singleplayer/LAN world owner
+     * may use the command — the latter so the mod is usable in your own world
+     * without enabling cheats.
+     */
+    private static boolean hasAccess(ServerCommandSource source) {
+        if (source.hasPermissionLevel(SentinelAC.get().config().general.commandPermissionLevel)) {
+            return true;
+        }
+        ServerPlayerEntity player = source.getPlayer();
+        return player != null && source.getServer().isHost(player.getGameProfile());
+    }
+
     private static LiteralArgumentBuilder<ServerCommandSource> build(String name) {
         return literal(name)
-                .requires(source -> source.hasPermissionLevel(
-                        SentinelAC.get().config().general.commandPermissionLevel))
+                .requires(AntiCheatCommand::hasAccess)
                 .executes(AntiCheatCommand::gui)
                 .then(literal("gui").executes(AntiCheatCommand::gui))
                 .then(literal("alerts").executes(AntiCheatCommand::toggleAlerts))

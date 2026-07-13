@@ -35,6 +35,17 @@ Every check is:
 Suspicious behaviour is aggregated into a per-player *suspicion score*;
 staff are notified when previously flagged players rejoin.
 
+### Client observer mode (HUD)
+
+Install the same jar on your **client** and you also get a local observer:
+while you play on any server (or your own world), other players' visible
+behaviour — impossible speed, hovering/flight, inhuman click rates — is
+scored and shown on a toggleable HUD overlay (default key **H**), with
+optional local chat alerts. Fully local, sends nothing, gives no gameplay
+advantage. In singleplayer, the full server-side engine runs in your
+integrated server and the world owner sees its alerts without enabling
+cheats. Details and honest limitations: [docs/CLIENT.md](docs/CLIENT.md).
+
 ### Administration & quality of life
 
 - **Alerts** — clickable staff alerts with ping, violation level and detail
